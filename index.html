@@ -1,51 +1,93 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minesweeper</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
 </head>
 <body>
-
-<div class="container">
-
-<h1>💣 Minesweeper</h1>
-
-<div class="top-select">
-
-<select id="difficulty" onchange="changeDifficulty()">
-<option value="easy">Easy</option>
-<option value="medium">Medium</option>
-<option value="hard">Hard</option>
-</select>
-
-<div class="best-score">
-🏆 Best:
-<span id="bestTime">-</span>
+<section class="screen" id="login">
+  <img src="logo4.png" alt="Minesweeper" width="220">
+  <form class="card" id="loginForm">
+    <label>Name<input id="loginName" maxlength="12" autocomplete="username" required></label>
+    <label>Password<input id="loginPass" type="password" minlength="4" autocomplete="current-password" required></label>
+    <p id="loginMsg" role="alert"></p>
+    <button id="loginBtn">Log In</button>
+  </form>
+</section>
+<section class="screen" id="menu" hidden>
+  <div class="profile">
+    <span class="card avatar"><svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M31 14q3-9 10-7" fill="none" stroke="#7a4a21" stroke-width="3" stroke-linecap="round"/>
+      <path d="M41 2l1.6 3.6L46 7l-3.4 1.6L41 12l-1.6-3.4L36 7l3.4-1.4z" fill="#fff36b" stroke="#ff7a1a"/>
+      <rect x="25" y="11" width="11" height="8" rx="2" transform="rotate(35 30 15)" fill="#56618a"/>
+      <circle cx="22" cy="28" r="16" fill="#2f3a5f"/>
+      <ellipse cx="14" cy="21" rx="4" ry="2.5" transform="rotate(-40 14 21)" fill="#fff" opacity=".55"/>
+      <g fill="#fff"><circle cx="17" cy="28" r="4"/><circle cx="28" cy="28" r="4"/></g>
+      <g fill="#111"><circle cx="18" cy="29" r="2.2"/><circle cx="27" cy="29" r="2.2"/></g>
+      <path d="M18 35q4.5 4 9 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <g fill="#ff8fa3"><circle cx="12" cy="34" r="2.4"/><circle cx="33" cy="34" r="2.4"/></g>
+    </svg></span>
+    <input class="card" id="playerName" readonly tabindex="-1" maxlength="12" placeholder="Your name" aria-label="Name">
+    <span class="card box">💰 <b id="money"></b></span>
+    <span class="card box">💡 <b id="hintCount"></b><button id="addHint" aria-label="Buy hint">+</button></span>
+  </div>
+  <img src="logo4.png" alt="Minesweeper" width="240">
+  <button class="card big" data-go="regular">⭐ Regular</button>
+  <button class="card big" data-go="chapter">🗺️ Chapter</button>
+</section>
+<section class="screen" id="regular" hidden>
+  <button class="card back" data-go="menu" aria-label="Back">←</button>
+  <h2>Choose Level</h2>
+  <button class="card big" data-level="easy">Easy</button>
+  <button class="card big" data-level="medium">Medium</button>
+  <button class="card big" data-level="hard">Hard</button>
+</section>
+<section class="screen" id="chapter" hidden>
+  <button class="card back" data-go="menu" aria-label="Back">←</button>
+  <h2>Chapter</h2>
+  <div id="map"></div>
+</section>
+<main id="game" hidden>
+  <button class="card back" id="gameBack" aria-label="Back">←</button>
+  <h1><img src="logo4.png" alt="Minesweeper"></h1>
+  <div class="bar card">
+    <span>🚩 <b id="mineCount">10</b></span>
+    <span>⏱️ <b id="timer">00:00</b></span>
+    <span><b id="levelName">Easy</b></span>
+  </div>
+  <div class="card board-card"><div id="board"></div></div>
+    <nav>
+    <button class="card" id="newBtn"><i>🙂</i>New</button>
+    <button class="card" id="flagBtn"><i>🚩</i>Flag</button>
+    <button class="card active" id="digBtn"><i><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" style="display:block">
+      <g transform="rotate(45 18 18)" stroke="#4a2c12" stroke-width="1.8" stroke-linejoin="round">
+        <rect x="16" y="6" width="4" height="17" fill="#c98a45"/>
+        <rect x="12" y="1.5" width="12" height="5" rx="2.5" fill="#e8a75c"/>
+        <path d="M11 21h14v6q-1 6-7 8.5q-6-2.5-7-8.5z" fill="#b9c4d0"/>
+        <path d="M18 23v8" stroke="#fff" stroke-linecap="round"/>
+      </g>
+    </svg></i>Dig</button>
+    <button class="card" id="hintBtn"><i>💡</i>Hint</button>
+  </nav>
+</main>
+<div class="popup" id="status" hidden>
+  <div class="card" role="dialog" aria-labelledby="statusText">
+    <h2 id="statusText"></h2>
+    <button id="again">Play Again</button>
+    <button id="back">Back</button>
+  </div>
 </div>
-
-</div>
-
-<div class="topbar">
-
-<div class="info">
-🚩 <span id="mineCount">15</span>
-</div>
-
-<button onclick="startGame()">🙂</button>
-
-<div class="info">
-⏱ <span id="timer">0</span>
-</div>
-
-</div>
-
-<div id="board"></div>
-
+<div class="popup" id="shop" hidden>
+  <div class="card" role="dialog" aria-label="Buy hint">
+    <h2>💡 Buy Hint</h2>
+    <p>1 hint = 100<br>Your money: <b id="shopMoney"></b></p>
+    <button id="buy">Buy</button>
+    <button id="shopClose">Back</button>
+  </div>
 </div>
 <script src="script.js"></script>
-
 </body>
 </html>
