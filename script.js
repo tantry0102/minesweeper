@@ -106,12 +106,13 @@ function useHint(){
 
 function render(){
   const el = $('board');
-  el.innerHTML = '';
+  // kotak dipakai ulang, hanya dibuat ulang kalau ukuran papan berubah
+  if(el.children.length !== rows*cols) el.innerHTML = '';
   el.style.setProperty('--cols', cols);
   el.style.setProperty('--rows', rows);
   el.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-  board.flat().forEach(d => {
-    const cell = document.createElement('div');
+  board.flat().forEach((d, i) => {
+    const cell = el.children[i] || el.appendChild(document.createElement('div'));
     cell.className = 'cell';
     if(d.open){
       cell.classList.add('open', d.mine ? 'mine' : 'n' + d.n);
@@ -122,7 +123,6 @@ function render(){
     if(d === hint) cell.classList.add('hint');
     cell.onclick = () => play(d, flagMode);
     cell.oncontextmenu = e => { e.preventDefault(); if(!d.open) play(d, true); };
-    el.appendChild(cell);
   });
   $('mineCount').textContent = mines - board.flat().filter(d => d.flag).length;
 }
