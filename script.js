@@ -70,7 +70,7 @@ function finish(win, lost = '💥 Game Over'){
     refreshWallet();
   }
   $('statusText').textContent = win ? `🎉 You Win! +${reward}` : lost;
-  if(win && level.n) localStorage.setItem('ms_unlocked', Math.max(unlocked(), Math.min(100, level.n + 1)));
+  if(win && level.n) save('unlocked', Math.max(unlocked(), Math.min(100, level.n + 1)));
   $('again').textContent = win && level.n && level.n < 100 ? 'Next Level' : 'Play Again';
   $('status').hidden = false;
 }
@@ -212,7 +212,17 @@ $('gameBack').onclick = $('back').onclick = () => show(level.n ? 'chapter' : 'me
 
 // ===== profil, uang, dan hint =====
 function read(key, start){ const v = localStorage.getItem('ms_' + key); return v === null ? start : Number(v); }
-function save(key, value){ localStorage.setItem('ms_' + key, value); }
+function save(key, value){ localStorage.setItem('ms_' + key, value); sync(); }
+
+// ===== database =====
+const api = body => fetch('/api/game', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+let token = null, syncId;
+function sync(){
+  clearTimeout(syncId);
+  syncId = setTimeout(() => {
+    if(token) api({action:'save', token, money:read('money', 500), hints:read('hints', 0), unlocked:unlocked()}).catch(() => {});
+  }, 300);
+}
 
 function refreshWallet(){
   $('money').textContent = $('shopMoney').textContent = read('money', 500).toLocaleString('en-US');
@@ -234,22 +244,26 @@ $('buy').onclick = () => {
 $('playerName').value = localStorage.getItem('ms_name') || '';
 refreshWallet();
 
-// ===== halaman masuk (hanya tersimpan di browser ini) =====
-const scramble = text => [...text].reduce((h,ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-const registered = () => localStorage.getItem('ms_pass') !== null;
+// ===== halaman masuk =====
 $('loginName').value = localStorage.getItem('ms_name') || '';
-$('loginBtn').textContent = registered() ? 'Log In' : 'Sign Up';
+$('loginBtn').textContent = 'Log In / Sign Up';
 
-$('loginForm').onsubmit = e => {
+$('loginForm').onsubmit = async e => {
   e.preventDefault();
-  const name = $('loginName').value.trim();
-  const pass = String(scramble($('loginPass').value));
-  if(!name) return $('loginMsg').textContent = 'Please enter your name.';
-  if(registered() && (name !== localStorage.getItem('ms_name') || pass !== localStorage.getItem('ms_pass')))
-    return $('loginMsg').textContent = 'Wrong name or password.';
-  save('name', name);
-  save('pass', pass);
-  $('playerName').value = name;
-  $('loginPass').value = $('loginMsg').textContent = '';
-  show('menu');
+  $('loginMsg').textContent = '';
+  $('loginBtn').disabled = true;
+  try {
+    const res = await api({action:'login', name:$('loginName').value.trim(), pass:$('loginPass').value});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error);
+    token = data.token;
+    ['name','money','hints','unlocked'].forEach(k => localStorage.setItem('ms_' + k, data[k]));
+    $('playerName').value = data.name;
+    $('loginPass').value = '';
+    refreshWallet();
+    show('menu');
+  } catch(err) {
+    $('loginMsg').textContent = err.message === 'Wrong name or password.' ? err.message : 'Cannot reach the server.';
+  }
+  $('loginBtn').disabled = false;
 };
