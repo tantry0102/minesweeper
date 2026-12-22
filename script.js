@@ -114,6 +114,7 @@ function render(){
   board.flat().forEach((d, i) => {
     const cell = el.children[i] || el.appendChild(document.createElement('div'));
     cell.className = 'cell';
+    cell.textContent = '';
     if(d.open){
       cell.classList.add('open', d.mine ? 'mine' : 'n' + d.n);
       const hidden = !gameOver && d.secret;
