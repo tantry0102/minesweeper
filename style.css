@@ -150,3 +150,11 @@ body{background:#8fd16a url(background.png) center/cover no-repeat}
 
 /* koin di kiri, angka tepat di tengah */
 #money{flex:1;text-align:center;margin-right:24px}
+
+/* ketukan lebih responsif */
+button,.cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:not(:disabled):active,.cell:not(.open):active{filter:brightness(.85)}
+/* papan sedikit lebih besar */
+main{padding:8px 6px}
+.board-card{padding:4px}
+#board{gap:2px;max-width:calc((100dvh - 290px) * var(--cols) / var(--rows))}
