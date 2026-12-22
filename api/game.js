@@ -22,6 +22,11 @@ export default async function handler(req, res) {
 
   const user = name.trim();
   const salt = randomBytes(16).toString('hex');
+  // tabel dibuat otomatis kalau belum ada
+  await sql`create table if not exists players (
+    name text primary key, salt text not null, pass text not null, token text,
+    money int not null default 500, hints int not null default 0, unlocked int not null default 1
+  )`;
   // nama baru langsung didaftarkan
   await sql`insert into players (name, salt, pass) values (${user}, ${salt}, ${hash(pass, salt)})
     on conflict (name) do nothing`;
@@ -33,4 +38,3 @@ export default async function handler(req, res) {
   await sql`update players set token=${newToken} where name=${user}`;
   res.json({ token: newToken, name: user, money: p.money, hints: p.hints, unlocked: p.unlocked });
 }
-
